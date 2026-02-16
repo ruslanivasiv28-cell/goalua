@@ -1,0 +1,1150 @@
+<!DOCTYPE html>
+<html lang="uk">
+
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>GoalUA - Футбольні результати та статистика</title>
+	<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+	<style>
+		* {
+			margin: 0;
+			padding: 0;
+			box-sizing: border-box;
+		}
+
+		:root {
+			--primary: #00d084;
+			--primary-dark: #00b873;
+			--bg-dark: #0a0e1a;
+			--bg-card: #141824;
+			--bg-hover: #1c2133;
+			--text-primary: #ffffff;
+			--text-secondary: #8b92a8;
+			--border: #2a3042;
+			--live: #ff4757;
+			--win: #00d084;
+			--lose: #ff4757;
+			--draw: #ffa502;
+		}
+
+		body {
+			font-family: 'Inter', sans-serif;
+			background: var(--bg-dark);
+			color: var(--text-primary);
+			line-height: 1.6;
+			overflow-x: hidden;
+		}
+
+		/* Header */
+		.header {
+			background: var(--bg-card);
+			border-bottom: 1px solid var(--border);
+			position: fixed;
+			top: 0;
+			width: 100%;
+			z-index: 1000;
+			backdrop-filter: blur(20px);
+		}
+
+		.header-content {
+			max-width: 1400px;
+			margin: 0 auto;
+			padding: 0 20px;
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			height: 70px;
+		}
+
+		.logo {
+			display: flex;
+			align-items: center;
+			gap: 12px;
+			font-size: 28px;
+			font-weight: 800;
+			color: var(--primary);
+			text-decoration: none;
+		}
+
+		.logo-icon {
+			width: 40px;
+			height: 40px;
+			background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+			border-radius: 12px;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			font-size: 24px;
+			transform: rotate(-15deg);
+			animation: bounce 2s infinite;
+		}
+
+		@keyframes bounce {
+
+			0%,
+			100% {
+				transform: rotate(-15deg) translateY(0);
+			}
+
+			50% {
+				transform: rotate(-15deg) translateY(-5px);
+			}
+		}
+
+		.nav-menu {
+			display: flex;
+			gap: 8px;
+		}
+
+		.nav-item {
+			padding: 10px 20px;
+			border-radius: 10px;
+			color: var(--text-secondary);
+			text-decoration: none;
+			font-weight: 500;
+			transition: all 0.3s ease;
+			position: relative;
+			overflow: hidden;
+		}
+
+		.nav-item::before {
+			content: '';
+			position: absolute;
+			bottom: 0;
+			left: 50%;
+			width: 0;
+			height: 2px;
+			background: var(--primary);
+			transition: all 0.3s ease;
+			transform: translateX(-50%);
+		}
+
+		.nav-item:hover,
+		.nav-item.active {
+			color: var(--text-primary);
+			background: var(--bg-hover);
+		}
+
+		.nav-item.active::before {
+			width: 60%;
+		}
+
+		.header-actions {
+			display: flex;
+			gap: 12px;
+			align-items: center;
+		}
+
+		.search-box {
+			position: relative;
+		}
+
+		.search-input {
+			background: var(--bg-hover);
+			border: 1px solid var(--border);
+			border-radius: 25px;
+			padding: 10px 40px 10px 20px;
+			color: var(--text-primary);
+			width: 250px;
+			outline: none;
+			transition: all 0.3s ease;
+		}
+
+		.search-input:focus {
+			border-color: var(--primary);
+			width: 300px;
+		}
+
+		.search-btn {
+			position: absolute;
+			right: 12px;
+			top: 50%;
+			transform: translateY(-50%);
+			background: none;
+			border: none;
+			color: var(--text-secondary);
+			cursor: pointer;
+			font-size: 18px;
+		}
+
+		.btn-primary {
+			background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+			color: var(--bg-dark);
+			border: none;
+			padding: 12px 24px;
+			border-radius: 25px;
+			font-weight: 600;
+			cursor: pointer;
+			transition: all 0.3s ease;
+			position: relative;
+			overflow: hidden;
+		}
+
+		.btn-primary:hover {
+			transform: translateY(-2px);
+			box-shadow: 0 10px 30px rgba(0, 208, 132, 0.3);
+		}
+
+		/* Main Layout */
+		.main-container {
+			max-width: 1400px;
+			margin: 90px auto 0;
+			padding: 20px;
+			display: grid;
+			grid-template-columns: 280px 1fr 320px;
+			gap: 24px;
+		}
+
+		/* Sidebar Left */
+		.sidebar-left {
+			position: sticky;
+			top: 90px;
+			height: calc(100vh - 110px);
+			overflow-y: auto;
+		}
+
+		.sidebar-section {
+			background: var(--bg-card);
+			border-radius: 16px;
+			padding: 20px;
+			margin-bottom: 20px;
+			border: 1px solid var(--border);
+		}
+
+		.sidebar-title {
+			font-size: 14px;
+			font-weight: 700;
+			text-transform: uppercase;
+			color: var(--text-secondary);
+			margin-bottom: 16px;
+			letter-spacing: 1px;
+		}
+
+		.league-item {
+			display: flex;
+			align-items: center;
+			gap: 12px;
+			padding: 12px;
+			border-radius: 12px;
+			cursor: pointer;
+			transition: all 0.3s ease;
+			margin-bottom: 8px;
+		}
+
+		.league-item:hover {
+			background: var(--bg-hover);
+			transform: translateX(5px);
+		}
+
+		.league-flag {
+			width: 32px;
+			height: 32px;
+			border-radius: 50%;
+			object-fit: cover;
+			border: 2px solid var(--border);
+		}
+
+		.league-info {
+			flex: 1;
+		}
+
+		.league-name {
+			font-weight: 600;
+			font-size: 14px;
+		}
+
+		.league-country {
+			font-size: 12px;
+			color: var(--text-secondary);
+		}
+
+		.star-btn {
+			background: none;
+			border: none;
+			color: var(--text-secondary);
+			cursor: pointer;
+			font-size: 18px;
+			transition: all 0.3s ease;
+		}
+
+		.star-btn:hover,
+		.star-btn.active {
+			color: #ffd700;
+			transform: scale(1.2);
+		}
+
+		/* Main Content */
+		.main-content {
+			display: flex;
+			flex-direction: column;
+			gap: 24px;
+		}
+
+		.date-selector {
+			display: flex;
+			gap: 12px;
+			overflow-x: auto;
+			padding-bottom: 10px;
+		}
+
+		.date-item {
+			min-width: 80px;
+			padding: 16px 20px;
+			background: var(--bg-card);
+			border: 1px solid var(--border);
+			border-radius: 16px;
+			text-align: center;
+			cursor: pointer;
+			transition: all 0.3s ease;
+		}
+
+		.date-item:hover,
+		.date-item.active {
+			background: var(--primary);
+			border-color: var(--primary);
+			color: var(--bg-dark);
+			transform: scale(1.05);
+		}
+
+		.date-day {
+			font-size: 12px;
+			font-weight: 500;
+			opacity: 0.8;
+		}
+
+		.date-number {
+			font-size: 24px;
+			font-weight: 700;
+		}
+
+		/* Match Cards */
+		.matches-section {
+			background: var(--bg-card);
+			border-radius: 20px;
+			border: 1px solid var(--border);
+			overflow: hidden;
+		}
+
+		.section-header {
+			padding: 24px;
+			border-bottom: 1px solid var(--border);
+			display: flex;
+			justify-content: space-between;
+			align-items: center;
+		}
+
+		.section-title {
+			display: flex;
+			align-items: center;
+			gap: 12px;
+			font-size: 18px;
+			font-weight: 700;
+		}
+
+		.live-indicator {
+			display: flex;
+			align-items: center;
+			gap: 8px;
+			color: var(--live);
+			font-weight: 600;
+			font-size: 14px;
+		}
+
+		.live-dot {
+			width: 8px;
+			height: 8px;
+			background: var(--live);
+			border-radius: 50%;
+			animation: pulse 1.5s infinite;
+		}
+
+		@keyframes pulse {
+
+			0%,
+			100% {
+				opacity: 1;
+				transform: scale(1);
+			}
+
+			50% {
+				opacity: 0.5;
+				transform: scale(1.2);
+			}
+		}
+
+		.match-card {
+			padding: 20px 24px;
+			border-bottom: 1px solid var(--border);
+			display: grid;
+			grid-template-columns: 60px 1fr 80px 1fr 60px;
+			align-items: center;
+			gap: 16px;
+			transition: all 0.3s ease;
+			cursor: pointer;
+		}
+
+		.match-card:hover {
+			background: var(--bg-hover);
+		}
+
+		.match-time {
+			text-align: center;
+			font-weight: 600;
+			color: var(--text-secondary);
+		}
+
+		.match-time.live {
+			color: var(--live);
+			font-weight: 700;
+		}
+
+		.match-time.finished {
+			color: var(--text-secondary);
+			font-size: 12px;
+		}
+
+		.team {
+			display: flex;
+			align-items: center;
+			gap: 12px;
+		}
+
+		.team.home {
+			justify-content: flex-end;
+			text-align: right;
+		}
+
+		.team-logo {
+			width: 40px;
+			height: 40px;
+			border-radius: 50%;
+			object-fit: cover;
+			background: var(--bg-hover);
+			padding: 4px;
+		}
+
+		.team-name {
+			font-weight: 600;
+			font-size: 15px;
+		}
+
+		.score {
+			text-align: center;
+			font-size: 24px;
+			font-weight: 800;
+			font-family: 'Inter', sans-serif;
+		}
+
+		.score.live {
+			color: var(--live);
+		}
+
+		.score-finished {
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+			gap: 4px;
+		}
+
+		.match-status {
+			font-size: 11px;
+			color: var(--text-secondary);
+			text-transform: uppercase;
+		}
+
+		.match-actions {
+			display: flex;
+			gap: 8px;
+			justify-content: flex-end;
+		}
+
+		.action-btn {
+			width: 36px;
+			height: 36px;
+			border-radius: 10px;
+			border: 1px solid var(--border);
+			background: var(--bg-hover);
+			color: var(--text-secondary);
+			cursor: pointer;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			transition: all 0.3s ease;
+		}
+
+		.action-btn:hover {
+			border-color: var(--primary);
+			color: var(--primary);
+			transform: scale(1.1);
+		}
+
+		/* Stats Bar */
+		.stats-bar {
+			display: flex;
+			gap: 8px;
+			margin-top: 12px;
+			font-size: 12px;
+			color: var(--text-secondary);
+		}
+
+		.stat-item {
+			background: var(--bg-hover);
+			padding: 4px 10px;
+			border-radius: 20px;
+		}
+
+		/* Sidebar Right */
+		.sidebar-right {
+			position: sticky;
+			top: 90px;
+			height: calc(100vh - 110px);
+			overflow-y: auto;
+		}
+
+		.news-card {
+			background: var(--bg-card);
+			border-radius: 16px;
+			overflow: hidden;
+			border: 1px solid var(--border);
+			margin-bottom: 20px;
+			transition: all 0.3s ease;
+		}
+
+		.news-card:hover {
+			transform: translateY(-5px);
+			box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+		}
+
+		.news-image {
+			width: 100%;
+			height: 180px;
+			object-fit: cover;
+			transition: transform 0.3s ease;
+		}
+
+		.news-card:hover .news-image {
+			transform: scale(1.05);
+		}
+
+		.news-content {
+			padding: 20px;
+		}
+
+		.news-tag {
+			display: inline-block;
+			background: var(--primary);
+			color: var(--bg-dark);
+			padding: 4px 12px;
+			border-radius: 20px;
+			font-size: 11px;
+			font-weight: 700;
+			text-transform: uppercase;
+			margin-bottom: 12px;
+		}
+
+		.news-title {
+			font-size: 16px;
+			font-weight: 700;
+			line-height: 1.4;
+			margin-bottom: 12px;
+		}
+
+		.news-meta {
+			display: flex;
+			gap: 16px;
+			font-size: 12px;
+			color: var(--text-secondary);
+		}
+
+		/* Top Players */
+		.player-ranking {
+			display: flex;
+			align-items: center;
+			gap: 12px;
+			padding: 12px;
+			border-radius: 12px;
+			margin-bottom: 8px;
+			transition: all 0.3s ease;
+		}
+
+		.player-ranking:hover {
+			background: var(--bg-hover);
+		}
+
+		.rank-number {
+			width: 32px;
+			height: 32px;
+			border-radius: 50%;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			font-weight: 700;
+			font-size: 14px;
+		}
+
+		.rank-1 {
+			background: linear-gradient(135deg, #ffd700, #ffed4a);
+			color: #000;
+		}
+
+		.rank-2 {
+			background: linear-gradient(135deg, #c0c0c0, #e8e8e8);
+			color: #000;
+		}
+
+		.rank-3 {
+			background: linear-gradient(135deg, #cd7f32, #daa520);
+			color: #fff;
+		}
+
+		.rank-other {
+			background: var(--bg-hover);
+			color: var(--text-secondary);
+		}
+
+		.player-avatar {
+			width: 40px;
+			height: 40px;
+			border-radius: 50%;
+			object-fit: cover;
+			border: 2px solid var(--border);
+		}
+
+		.player-info {
+			flex: 1;
+		}
+
+		.player-name {
+			font-weight: 600;
+			font-size: 14px;
+		}
+
+		.player-team {
+			font-size: 12px;
+			color: var(--text-secondary);
+		}
+
+		.player-goals {
+			font-weight: 700;
+			color: var(--primary);
+			font-size: 16px;
+		}
+
+		/* Mobile Menu */
+		.mobile-menu-btn {
+			display: none;
+			background: none;
+			border: none;
+			color: var(--text-primary);
+			font-size: 24px;
+			cursor: pointer;
+		}
+
+		/* Responsive */
+		@media (max-width: 1200px) {
+			.main-container {
+				grid-template-columns: 260px 1fr;
+			}
+
+			.sidebar-right {
+				display: none;
+			}
+		}
+
+		@media (max-width: 900px) {
+			.main-container {
+				grid-template-columns: 1fr;
+			}
+
+			.sidebar-left {
+				display: none;
+			}
+
+			.mobile-menu-btn {
+				display: block;
+			}
+
+			.nav-menu {
+				display: none;
+			}
+
+			.search-box {
+				display: none;
+			}
+		}
+
+		@media (max-width: 600px) {
+			.match-card {
+				grid-template-columns: 50px 1fr 60px 1fr 40px;
+				padding: 16px;
+				gap: 10px;
+			}
+
+			.team-name {
+				font-size: 13px;
+			}
+
+			.score {
+				font-size: 20px;
+			}
+
+			.team-logo {
+				width: 32px;
+				height: 32px;
+			}
+		}
+
+		/* Scrollbar */
+		::-webkit-scrollbar {
+			width: 8px;
+		}
+
+		::-webkit-scrollbar-track {
+			background: var(--bg-dark);
+		}
+
+		::-webkit-scrollbar-thumb {
+			background: var(--border);
+			border-radius: 4px;
+		}
+
+		::-webkit-scrollbar-thumb:hover {
+			background: var(--text-secondary);
+		}
+
+		/* Loading Animation */
+		.skeleton {
+			background: linear-gradient(90deg, var(--bg-hover) 25%, var(--bg-card) 50%, var(--bg-hover) 75%);
+			background-size: 200% 100%;
+			animation: loading 1.5s infinite;
+			border-radius: 8px;
+		}
+
+		@keyframes loading {
+			0% {
+				background-position: 200% 0;
+			}
+
+			100% {
+				background-position: -200% 0;
+			}
+		}
+	</style>
+</head>
+
+<body>
+	<!-- Header -->
+	<header class="header">
+		<div class="header-content">
+			<a href="#" class="logo">
+				<div class="logo-icon">⚽</div>
+				<span>GoalUA</span>
+			</a>
+
+			<nav class="nav-menu">
+				<a href="#" class="nav-item active">Матчі</a>
+				<a href="#" class="nav-item">Новини</a>
+				<a href="#" class="nav-item">Турніри</a>
+				<a href="#" class="nav-item">Команда</a>
+				<a href="#" class="nav-item">Статистика</a>
+			</nav>
+
+			<div class="header-actions">
+				<div class="search-box">
+					<input type="text" class="search-input" placeholder="Пошук команд, гравців...">
+					<button class="search-btn">🔍</button>
+				</div>
+				<button class="btn-primary">Увійти</button>
+				<button class="mobile-menu-btn">☰</button>
+			</div>
+		</div>
+	</header>
+
+	<!-- Main Container -->
+	<div class="main-container">
+		<!-- Left Sidebar -->
+		<aside class="sidebar-left">
+			<div class="sidebar-section">
+				<div class="sidebar-title">Мої ліги</div>
+				<div class="league-item">
+					<img src="https://flagcdn.com/w40/ua.png" alt="UA" class="league-flag">
+					<div class="league-info">
+						<div class="league-name">УПЛ</div>
+						<div class="league-country">Україна</div>
+					</div>
+					<button class="star-btn active">★</button>
+				</div>
+				<div class="league-item">
+					<img src="https://flagcdn.com/w40/gb.png" alt="GB" class="league-flag">
+					<div class="league-info">
+						<div class="league-name">АПЛ</div>
+						<div class="league-country">Англія</div>
+					</div>
+					<button class="star-btn active">★</button>
+				</div>
+				<div class="league-item">
+					<img src="https://flagcdn.com/w40/es.png" alt="ES" class="league-flag">
+					<div class="league-info">
+						<div class="league-name">Ла Ліга</div>
+						<div class="league-country">Іспанія</div>
+					</div>
+					<button class="star-btn">★</button>
+				</div>
+				<div class="league-item">
+					<img src="https://flagcdn.com/w40/de.png" alt="DE" class="league-flag">
+					<div class="league-info">
+						<div class="league-name">Бундесліга</div>
+						<div class="league-country">Німеччина</div>
+					</div>
+					<button class="star-btn">★</button>
+				</div>
+				<div class="league-item">
+					<img src="https://flagcdn.com/w40/it.png" alt="IT" class="league-flag">
+					<div class="league-info">
+						<div class="league-name">Серія А</div>
+						<div class="league-country">Італія</div>
+					</div>
+					<button class="star-btn">★</button>
+				</div>
+			</div>
+
+			<div class="sidebar-section">
+				<div class="sidebar-title">Міжнародні</div>
+				<div class="league-item">
+					<span style="font-size: 24px;">🏆</span>
+					<div class="league-info">
+						<div class="league-name">Ліга Чемпіонів</div>
+						<div class="league-country">УЄФА</div>
+					</div>
+					<button class="star-btn active">★</button>
+				</div>
+				<div class="league-item">
+					<span style="font-size: 24px;">🌍</span>
+					<div class="league-info">
+						<div class="league-name">Ліга Європи</div>
+						<div class="league-country">УЄФА</div>
+					</div>
+					<button class="star-btn">★</button>
+				</div>
+			</div>
+		</aside>
+
+		<!-- Main Content -->
+		<main class="main-content">
+			<!-- Date Selector -->
+			<div class="date-selector">
+				<div class="date-item">
+					<div class="date-day">Пн</div>
+					<div class="date-number">10</div>
+				</div>
+				<div class="date-item">
+					<div class="date-day">Вт</div>
+					<div class="date-number">11</div>
+				</div>
+				<div class="date-item">
+					<div class="date-day">Ср</div>
+					<div class="date-number">12</div>
+				</div>
+				<div class="date-item">
+					<div class="date-day">Чт</div>
+					<div class="date-number">13</div>
+				</div>
+				<div class="date-item">
+					<div class="date-day">Пт</div>
+					<div class="date-number">14</div>
+				</div>
+				<div class="date-item active">
+					<div class="date-day">Сб</div>
+					<div class="date-number">15</div>
+				</div>
+				<div class="date-item">
+					<div class="date-day">Нд</div>
+					<div class="date-number">16</div>
+				</div>
+				<div class="date-item">
+					<div class="date-day">Пн</div>
+					<div class="date-number">17</div>
+				</div>
+			</div>
+
+			<!-- Live Matches -->
+			<div class="matches-section">
+				<div class="section-header">
+					<div class="section-title">
+						<span>⚡</span>
+						LIVE Матчі
+						<div class="live-indicator">
+							<span class="live-dot"></span>
+							12 матчів
+						</div>
+					</div>
+				</div>
+
+				<div class="match-card">
+					<div class="match-time live">78'</div>
+					<div class="team home">
+						<span class="team-name">Реал Мадрид</span>
+						<img src="https://upload.wikimedia.org/wikipedia/en/5/56/Real_Madrid_CF.svg" alt="Real" class="team-logo">
+					</div>
+					<div class="score live">2 - 1</div>
+					<div class="team away">
+						<img src="https://upload.wikimedia.org/wikipedia/en/4/47/FC_Barcelona_%28crest%29.svg" alt="Barca" class="team-logo">
+						<span class="team-name">Барселона</span>
+					</div>
+					<div class="match-actions">
+						<button class="action-btn">🔔</button>
+					</div>
+				</div>
+
+				<div class="match-card">
+					<div class="match-time live">65'</div>
+					<div class="team home">
+						<span class="team-name">Ман Сіті</span>
+						<img src="https://upload.wikimedia.org/wikipedia/en/e/eb/Manchester_City_FC_badge.svg" alt="City" class="team-logo">
+					</div>
+					<div class="score live">3 - 0</div>
+					<div class="team away">
+						<img src="https://upload.wikimedia.org/wikipedia/en/5/53/Arsenal_FC.svg" alt="Arsenal" class="team-logo">
+						<span class="team-name">Арсенал</span>
+					</div>
+					<div class="match-actions">
+						<button class="action-btn">🔔</button>
+					</div>
+				</div>
+
+				<div class="match-card">
+					<div class="match-time live">42'</div>
+					<div class="team home">
+						<span class="team-name">Шахтар</span>
+						<img src="https://upload.wikimedia.org/wikipedia/en/9/9c/FC_Shakhtar_Donetsk.svg" alt="Shakhtar" class="team-logo">
+					</div>
+					<div class="score live">1 - 1</div>
+					<div class="team away">
+						<img src="https://upload.wikimedia.org/wikipedia/en/4/47/FC_Dynamo_Kyiv.svg" alt="Dynamo" class="team-logo">
+						<span class="team-name">Динамо К</span>
+					</div>
+					<div class="match-actions">
+						<button class="action-btn">🔔</button>
+					</div>
+				</div>
+			</div>
+
+			<!-- Premier League -->
+			<div class="matches-section">
+				<div class="section-header">
+					<div class="section-title">
+						<img src="https://flagcdn.com/w40/gb.png" alt="GB" style="width: 24px; border-radius: 50%;">
+						Англійська Прем'єр-ліга
+					</div>
+				</div>
+
+				<div class="match-card">
+					<div class="match-time finished">FT</div>
+					<div class="team home">
+						<span class="team-name">Ліверпуль</span>
+						<img src="https://upload.wikimedia.org/wikipedia/en/0/0c/Liverpool_FC.svg" alt="Liverpool" class="team-logo">
+					</div>
+					<div class="score-finished">
+						<div class="score">4 - 1</div>
+					</div>
+					<div class="team away">
+						<img src="https://upload.wikimedia.org/wikipedia/en/c/cc/Chelsea_FC.svg" alt="Chelsea" class="team-logo">
+						<span class="team-name">Челсі</span>
+					</div>
+					<div class="match-actions">
+						<button class="action-btn">📊</button>
+					</div>
+				</div>
+
+				<div class="match-card">
+					<div class="match-time">19:30</div>
+					<div class="team home">
+						<span class="team-name">Ман Юнайтед</span>
+						<img src="https://upload.wikimedia.org/wikipedia/en/7/7a/Manchester_United_FC_crest.svg" alt="MU" class="team-logo">
+					</div>
+					<div class="score">-</div>
+					<div class="team away">
+						<img src="https://upload.wikimedia.org/wikipedia/en/f/f9/Tottenham_Hotspur.svg" alt="Spurs" class="team-logo">
+						<span class="team-name">Тоттенгем</span>
+					</div>
+					<div class="match-actions">
+						<button class="action-btn">🔔</button>
+					</div>
+				</div>
+			</div>
+
+			<!-- UPL -->
+			<div class="matches-section">
+				<div class="section-header">
+					<div class="section-title">
+						<img src="https://flagcdn.com/w40/ua.png" alt="UA" style="width: 24px; border-radius: 50%;">
+						Українська Прем'єр-ліга
+					</div>
+				</div>
+
+				<div class="match-card">
+					<div class="match-time finished">FT</div>
+					<div class="team home">
+						<span class="team-name">Дніпро-1</span>
+						<img src="https://upload.wikimedia.org/wikipedia/en/1/12/SC_Dnipro-1.svg" alt="Dnipro" class="team-logo">
+					</div>
+					<div class="score-finished">
+						<div class="score">2 - 0</div>
+					</div>
+					<div class="team away">
+						<img src="https://upload.wikimedia.org/wikipedia/en/a/ab/Zorya_Luhansk.svg" alt="Zorya" class="team-logo">
+						<span class="team-name">Зоря</span>
+					</div>
+					<div class="match-actions">
+						<button class="action-btn">📊</button>
+					</div>
+				</div>
+
+				<div class="match-card">
+					<div class="match-time">17:00</div>
+					<div class="team home">
+						<span class="team-name">Колос</span>
+						<img src="https://upload.wikimedia.org/wikipedia/en/9/94/FK_Kolos_Kovalivka.svg" alt="Kolos" class="team-logo">
+					</div>
+					<div class="score">-</div>
+					<div class="team away">
+						<img src="https://upload.wikimedia.org/wikipedia/en/4/47/FC_Dynamo_Kyiv.svg" alt="Dynamo" class="team-logo">
+						<span class="team-name">Динамо К</span>
+					</div>
+					<div class="match-actions">
+						<button class="action-btn">🔔</button>
+					</div>
+				</div>
+			</div>
+		</main>
+
+		<!-- Right Sidebar -->
+		<aside class="sidebar-right">
+			<!-- Top News -->
+			<div class="news-card">
+				<img src="https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=400&h=200&fit=crop" alt="News" class="news-image">
+				<div class="news-content">
+					<span class="news-tag">Трансфери</span>
+					<h3 class="news-title">Мудрик може повернутися в УПЛ? Агент провів переговори</h3>
+					<div class="news-meta">
+						<span>⚡ 2 год тому</span>
+						<span>👁 12.5K</span>
+					</div>
+				</div>
+			</div>
+
+			<!-- Top Scorers -->
+			<div class="sidebar-section">
+				<div class="sidebar-title">Бомбардири АПЛ</div>
+
+				<div class="player-ranking">
+					<div class="rank-number rank-1">1</div>
+					<img src="https://resources.premierleague.com/premierleague/photos/players/250x250/p223094.png" alt="Haaland" class="player-avatar">
+					<div class="player-info">
+						<div class="player-name">Ерлінг Голанд</div>
+						<div class="player-team">Ман Сіті</div>
+					</div>
+					<div class="player-goals">18</div>
+				</div>
+
+				<div class="player-ranking">
+					<div class="rank-number rank-2">2</div>
+					<img src="https://resources.premierleague.com/premierleague/photos/players/250x250/p165153.png" alt="Salah" class="player-avatar">
+					<div class="player-info">
+						<div class="player-name">Мохамед Салах</div>
+						<div class="player-team">Ліверпуль</div>
+					</div>
+					<div class="player-goals">15</div>
+				</div>
+
+				<div class="player-ranking">
+					<div class="rank-number rank-3">3</div>
+					<img src="https://resources.premierleague.com/premierleague/photos/players/250x250/p220566.png" alt="Saka" class="player-avatar">
+					<div class="player-info">
+						<div class="player-name">Букайо Сака</div>
+						<div class="player-team">Арсенал</div>
+					</div>
+					<div class="player-goals">12</div>
+				</div>
+
+				<div class="player-ranking">
+					<div class="rank-number rank-other">4</div>
+					<img src="https://resources.premierleague.com/premierleague/photos/players/250x250/p199249.png" alt="Son" class="player-avatar">
+					<div class="player-info">
+						<div class="player-name">Сон Хин Мін</div>
+						<div class="player-team">Тоттенгем</div>
+					</div>
+					<div class="player-goals">11</div>
+				</div>
+
+				<div class="player-ranking">
+					<div class="rank-number rank-other">5</div>
+					<img src="https://resources.premierleague.com/premierleague/photos/players/250x250/p178301.png" alt="Watkins" class="player-avatar">
+					<div class="player-info">
+						<div class="player-name">Оллі Воткінс</div>
+						<div class="player-team">Астон Вілла</div>
+					</div>
+					<div class="player-goals">10</div>
+				</div>
+			</div>
+
+			<!-- Another News -->
+			<div class="news-card">
+				<img src="https://images.unsplash.com/photo-1522778119026-d647f0565c6a?w=400&h=200&fit=crop" alt="News" class="news-image">
+				<div class="news-content">
+					<span class="news-tag">Збірна України</span>
+					<h3 class="news-title">Ребров оголосив склад на матчі плей-оф до Євро-2024</h3>
+					<div class="news-meta">
+						<span>⚡ 5 год тому</span>
+						<span>👁 24.1K</span>
+					</div>
+				</div>
+			</div>
+		</aside>
+	</div>
+
+	<script>
+		// Interactive features
+		document.querySelectorAll('.date-item').forEach(item => {
+			item.addEventListener('click', function() {
+				document.querySelectorAll('.date-item').forEach(i => i.classList.remove('active'));
+				this.classList.add('active');
+			});
+		});
+
+		document.querySelectorAll('.star-btn').forEach(btn => {
+			btn.addEventListener('click', function(e) {
+				e.stopPropagation();
+				this.classList.toggle('active');
+				this.textContent = this.classList.contains('active') ? '★' : '☆';
+			});
+		});
+
+		document.querySelectorAll('.match-card').forEach(card => {
+			card.addEventListener('click', function() {
+				this.style.transform = 'scale(0.98)';
+				setTimeout(() => {
+					this.style.transform = '';
+				}, 150);
+			});
+		});
+
+		// Live score simulation
+		setInterval(() => {
+			const liveScores = document.querySelectorAll('.score.live');
+			liveScores.forEach(score => {
+				if (Math.random() > 0.95) {
+					score.style.transform = 'scale(1.2)';
+					score.style.color = '#00ff88';
+					setTimeout(() => {
+						score.style.transform = '';
+						score.style.color = '';
+					}, 500);
+				}
+			});
+		}, 3000);
+	</script>
+</body>
+
+</html>
